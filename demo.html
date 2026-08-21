@@ -54,11 +54,15 @@
 <header>
   <h1><span class="lex">Lex</span> · l'assistant, en rejeu</h1>
   <p class="sub">Quatre questions, quatre comportements: une réponse citée, le fallback quand la synthèse dépasse son budget, un refus de frontière juridique, et un vide temporel typé. Sous chaque réponse, le panneau d'audit montre les objets typés qui l'ont produite.</p>
-  <nav class="top"><a href="index.html">Accueil</a><a href="dossier/index.html">Dossier d'architecture</a><a href="https://law.soufien.lu">Site en direct</a></nav>
+  <nav class="top"><a href="dossier/index.html">Dossier d'architecture</a><a href="https://law.soufien.lu">Site en direct</a><a href="https://github.com/SFHAJJI">GitHub</a></nav>
 </header>
+<div class="card" style="border-left:3px solid #c6112f;margin-top:16px">
+  <h3 style="margin:0 0 6px">L'incident fondateur: bonne citation, mauvais règlement</h3>
+  <p style="margin:0;font-size:14.5px">Une question sur le CRR a retrouvé un passage pertinent... d'EMIR. La réponse était fondée, citée, et fausse, et aucun contrôle de fidélité ne pouvait la rattraper: le texte était parfaitement fidèle à la mauvaise preuve. Le correctif a dû être architectural: l'identité de l'instrument est résolue en code, contre le catalogue, avant tout appel au modèle; le planificateur reçoit des références opaques qu'il ne peut pas réécrire; chaque réponse divulgue le second candidat le plus proche; et l'incident vit désormais comme test de régression. C'est un cinquième mode d'échec du retrieval: bon passage, mauvais instrument. Le panneau "Subject" sous chaque réponse ci-dessous est ce correctif, en marche.</p>
+</div>
 <div class="chips" id="chips"></div>
 <div class="turn" id="turn"></div>
-<p class="foot">Capture du 21/08/2026 contre la révision de production courante. L'assistant en direct, avec saisie libre, est sur <a href="https://law.soufien.lu">law.soufien.lu</a>. Aucun élément n'a été édité: le bloc "Objet brut" contient le corps de réponse complet.</p>
+<p class="foot">Par Soufien Hajji · <a href="https://github.com/SFHAJJI">github.com/SFHAJJI</a> · <a href="https://www.linkedin.com/in/hajji-soufien">LinkedIn</a><br>Capture du 21/08/2026 contre la révision de production courante. L'assistant en direct, avec saisie libre, est sur <a href="https://law.soufien.lu">law.soufien.lu</a>. Aucun élément n'a été édité: le bloc "Objet brut" contient le corps de réponse complet.</p>
 </div>
 <script src="turns.js"></script>
 <script>
@@ -103,22 +107,22 @@ function audit(d) {
     ((o.effects || []).length ? ` (${o.effects.map(esc).join(", ")})` : "") +
     (o.result_class ? ` <code>${esc(o.result_class)}</code>` : "") + `</li>`).join("");
   const synth = t.synthesis_ms == null ? "" :
-    `<details class="acard"><summary>Prose contract <span class="tname">AgentAnswerDraft + AgentGroundingJudgment</span></summary>
+    `<details class="acard" open><summary>Prose contract <span class="tname">AgentAnswerDraft + AgentGroundingJudgment</span></summary>
      <dl><dt>synthèse</dt><dd>tentée, ${Math.round(t.synthesis_ms)} ms: budget de 45 000 ms atteint, la réponse typée est conservée telle quelle. La prose ne peut que perdre face au résultat déterministe, jamais le remplacer.</dd></dl></details>`;
-  return `<details class="exec"><summary>How this answer was produced</summary>
-    <details class="acard"><summary>Subject <span class="tname">SubjectAuthority</span></summary>
+  return `<details class="exec" open><summary>How this answer was produced</summary>
+    <details class="acard" open><summary>Subject <span class="tname">SubjectAuthority</span></summary>
       <dl><dt>status</dt><dd>${esc(sr.status)}</dd>
       ${(sr.works || []).length ? `<dt>works</dt><dd>${sr.works.map(esc).join(", ")}</dd>` : ""}
       ${sr.article_number ? `<dt>article</dt><dd>${esc(sr.article_number)}</dd>` : ""}
       ${(sr.authority_sources || []).length ? `<dt>authority</dt><dd>${sr.authority_sources.map(a => esc(a.kind)).join(", ")}</dd>` : ""}
       </dl></details>
-    <details class="acard"><summary>Plan <span class="tname">OperationPlan</span></summary>
+    <details class="acard" open><summary>Plan <span class="tname">OperationPlan</span></summary>
       <p style="margin:6px 0 0">${(plan.operations || []).length} operation(s), frozen before the first ran.</p>
       <ul class="ops">${planOps}</ul></details>
-    <details class="acard"><summary>Results <span class="tname">OperationResult</span></summary>
+    <details class="acard" open><summary>Results <span class="tname">OperationResult</span></summary>
       <ul class="ops">${outs}</ul></details>
     ${synth}
-    <details class="acard"><summary>Model and timing <span class="tname">AskOutcome</span></summary>
+    <details class="acard" open><summary>Model and timing <span class="tname">AskOutcome</span></summary>
       <dl>${mi.deployment ? `<dt>deployment</dt><dd>${esc(mi.deployment)}</dd>` : ""}
       ${mi.resource_host ? `<dt>host</dt><dd>${esc(mi.resource_host)}</dd>` : ""}
       ${plan.request_id ? `<dt>request</dt><dd><code>${esc(plan.request_id)}</code></dd>` : ""}
@@ -135,7 +139,7 @@ function show(key) {
   document.getElementById("turn").innerHTML =
     `<div class="you"><b>VOUS</b>${esc(d._question)}</div>
      <div class="said"><b>WHAT I FOUND</b>${esc(d.reply || "")}</div>
-     ${provisionCard(d)}${gapCard(d)}${audit(d)}`;
+     ${audit(d)}${provisionCard(d)}${gapCard(d)}`;
 }
 const chips = document.getElementById("chips");
 Object.keys(LABELS).forEach(k => {

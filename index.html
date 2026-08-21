@@ -3,44 +3,151 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lex Tour</title>
+<title>Lex · Assistant, tours rejoués</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='3' width='1.4' height='10' fill='%23c6112f'/%3E%3Crect x='13.6' y='3' width='1.4' height='10' fill='%23c6112f'/%3E%3Crect x='1' y='7.3' width='14' height='1.4' fill='%2359626c'/%3E%3Ccircle cx='10.2' cy='8' r='3' fill='%23c6112f'/%3E%3C/svg%3E">
 <style>
-  body { margin:0; background:#f7f8f9; color:#0f1419; font:16px/1.55 system-ui,sans-serif; }
-  .wrap { max-width:46rem; margin:0 auto; padding:48px 16px 64px; }
-  h1 { font-size:30px; margin:0 0 4px; } h1 .lex { color:#c6112f; }
-  .sub { color:#59626c; font-size:15px; max-width:60ch; }
-  .cards { display:grid; gap:12px; margin-top:24px; }
-  a.card { display:block; background:#fff; border:1px solid #d9dde1; border-radius:12px;
-    padding:16px 18px; text-decoration:none; color:inherit; }
-  a.card:hover { border-color:#c6112f; }
-  a.card h2 { margin:0 0 4px; font-size:18px; } a.card p { margin:0; color:#59626c; font-size:14px; }
-  .why { background:#fff8df; border:1px solid #d8b45a; border-radius:10px; padding:10px 14px;
-    font-size:13.5px; color:#5a4a12; margin-top:22px; }
-  .foot { color:#59626c; font-size:13px; margin-top:28px; }
-  .foot a { color:#0f1419; }
+  :root { --ink:#0f1419; --muted:#59626c; --line:#d9dde1; --card:#ffffff; --bg:#f7f8f9;
+    --red:#c6112f; --soft:#f0f2f4; --good:#0f6b4f; --good-soft:#eaf7f1; --warn:#8a5a10; --warn-soft:#fff8df;
+    --mono:Consolas,ui-monospace,monospace; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,sans-serif; }
+  .wrap { max-width:60rem; margin:0 auto; padding:0 16px 64px; }
+  .note { background:var(--warn-soft); border-bottom:1px solid #d8b45a; padding:8px 16px; font-size:13px; color:#5a4a12; }
+  header { padding:28px 0 8px; }
+  h1 { font-size:26px; margin:0; } h1 .lex { color:var(--red); }
+  .sub { color:var(--muted); max-width:64ch; font-size:14.5px; }
+  nav.top { font-size:14px; margin-top:6px; } nav.top a { color:var(--ink); margin-right:14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px; }
+  .chip { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:7px 14px;
+    font:14px system-ui; cursor:pointer; }
+  .chip.on { border-color:var(--red); box-shadow:inset 0 0 0 1px var(--red); }
+  .turn { margin-top:14px; }
+  .you { background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:15px; }
+  .you b { color:var(--muted); font-size:12px; letter-spacing:0.06em; display:block; }
+  .said { background:var(--card); border:1px solid var(--line); border-left:3px solid var(--red);
+    border-radius:0 12px 12px 0; padding:12px 16px; margin-top:10px; white-space:pre-wrap; font-size:15px; }
+  .said b { color:var(--muted); font-size:12px; letter-spacing:0.06em; display:block; margin-bottom:4px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-top:10px; }
+  .card h3 { margin:0 0 2px; font-size:16px; } .card .meta { color:var(--muted); font-size:13px; }
+  .lawtext { max-height:300px; overflow:auto; border:1px solid var(--line); border-radius:8px;
+    background:var(--bg); padding:10px 14px; margin-top:10px; white-space:pre-wrap; font-size:14px; }
+  .provline { font:12px var(--mono); color:var(--muted); margin-top:8px; overflow-wrap:anywhere; }
+  .provline a { color:var(--ink); }
+  .gap { border-left:3px solid var(--warn); }
+  details.exec { margin-top:12px; border:1px solid var(--line); border-radius:12px; background:var(--card); padding:4px 14px 10px; }
+  details.exec > summary { font-weight:650; cursor:pointer; padding:8px 0; font-size:14.5px; }
+  details.acard { border-top:1px solid var(--line); padding:6px 0; font-size:13px; }
+  details.acard summary { font-weight:600; cursor:pointer; }
+  .tname { font:500 11px var(--mono); color:var(--muted); margin-left:4px; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; margin:6px 0 0; }
+  dt { color:var(--muted); } dd { margin:0; overflow-wrap:anywhere; }
+  ul.ops { margin:6px 0 0; padding-left:18px; } ul.ops li { margin:3px 0; }
+  code { font:12px var(--mono); background:var(--soft); border:1px solid var(--line); border-radius:4px; padding:1px 5px; }
+  pre.raw { max-height:340px; overflow:auto; background:#0f1419; color:#e6e9ec; border-radius:8px;
+    padding:12px; font:11.5px/1.5 var(--mono); }
+  .foot { color:var(--muted); font-size:13px; margin-top:26px; border-top:1px solid var(--line); padding-top:12px; }
 </style>
 </head>
 <body>
+<div class="note">Tours de production rejoués à l'identique: chaque réponse ci-dessous est la réponse exacte renvoyée par <a href="https://law.soufien.lu">law.soufien.lu</a> le 21/08/2026, octets inchangés, rejouée ici pour les réseaux qui bloquent le domaine d'origine.</div>
 <div class="wrap">
-  <h1><span class="lex">Lex</span> Tour</h1>
-  <p class="sub">Une copie consultable partout de <strong>law.soufien.lu</strong>: la recherche temporelle sur le droit luxembourgeois et européen, son assistant IA et son dossier d'architecture. Cette copie existe pour les réseaux d'entreprise qui bloquent les domaines récents non catégorisés.</p>
-  <div class="cards">
-    <a class="card" href="demo.html">
-      <h2>L'assistant, en rejeu</h2>
-      <p>Quatre tours de production rejoués à l'identique: réponse citée, fallback de synthèse, refus de frontière juridique, vide temporel typé. Avec, sous chaque réponse, le panneau d'audit et l'objet brut.</p>
-    </a>
-    <a class="card" href="dossier/index.html">
-      <h2>Le dossier d'architecture</h2>
-      <p>Les dix pages du dossier: vue d'ensemble en trois plans, modèle juridique, données, retrieval, assistant, release, décisions, incidents, limites et dépôts.</p>
-    </a>
-    <a class="card" href="https://law.soufien.lu">
-      <h2>Le site en direct</h2>
-      <p>L'application complète: recherche, pages datées, permaliens, serveur MCP public et assistant avec saisie libre. Badge d'évaluation signé, lié à la révision qui sert.</p>
-    </a>
-  </div>
-  <div class="why">Pourquoi cette copie: les proxys d'entreprise classent souvent les domaines récents en "non catégorisé" et les bloquent par défaut. Des demandes de catégorisation ont été soumises aux principaux filtres; en attendant, tout ce qui est montré ici est identique à la production, capturé le 21/08/2026.</div>
-  <p class="foot">Par Soufien Hajji · <a href="https://github.com/SFHAJJI">github.com/SFHAJJI</a> · <a href="https://www.linkedin.com/in/hajji-soufien">LinkedIn</a></p>
+<header>
+  <h1><span class="lex">Lex</span> · l'assistant, en rejeu</h1>
+  <p class="sub">Quatre questions, quatre comportements: une réponse citée, le fallback quand la synthèse dépasse son budget, un refus de frontière juridique, et un vide temporel typé. Sous chaque réponse, le panneau d'audit montre les objets typés qui l'ont produite.</p>
+  <nav class="top"><a href="dossier/index.html">Dossier d'architecture</a><a href="https://law.soufien.lu">Site en direct</a><a href="https://github.com/SFHAJJI">GitHub</a></nav>
+</header>
+<div class="card" style="border-left:3px solid #c6112f;margin-top:16px">
+  <h3 style="margin:0 0 6px">L'incident fondateur: bonne citation, mauvais règlement</h3>
+  <p style="margin:0;font-size:14.5px">Une question sur le CRR a retrouvé un passage pertinent... d'EMIR. La réponse était fondée, citée, et fausse, et aucun contrôle de fidélité ne pouvait la rattraper: le texte était parfaitement fidèle à la mauvaise preuve. Le correctif a dû être architectural: l'identité de l'instrument est résolue en code, contre le catalogue, avant tout appel au modèle; le planificateur reçoit des références opaques qu'il ne peut pas réécrire; chaque réponse divulgue le second candidat le plus proche; et l'incident vit désormais comme test de régression. C'est un cinquième mode d'échec du retrieval: bon passage, mauvais instrument. Le panneau "Subject" sous chaque réponse ci-dessous est ce correctif, en marche.</p>
 </div>
+<div class="chips" id="chips"></div>
+<div class="turn" id="turn"></div>
+<p class="foot">Par Soufien Hajji · <a href="https://github.com/SFHAJJI">github.com/SFHAJJI</a> · <a href="https://www.linkedin.com/in/hajji-soufien">LinkedIn</a><br>Capture du 21/08/2026 contre la révision de production courante. L'assistant en direct, avec saisie libre, est sur <a href="https://law.soufien.lu">law.soufien.lu</a>. Aucun élément n'a été édité: le bloc "Objet brut" contient le corps de réponse complet.</p>
+</div>
+<script src="turns.js"></script>
+<script>
+const LABELS = {
+  "t1-asof": "Article 6 du RGPD au 1er janvier 2021",
+  "t2-explain": "La même question, plus \"explain it briefly\"",
+  "t3-discovery": "Sanction si je ne déclare pas mon chien ?",
+  "t4-refusal": "Le RGPD... au 1er janvier 1990",
+};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const phase = (d, p) => (d.trace || []).find(t => t && t.phase === p);
+
+function provisionCard(d) {
+  const pv = d.ui && d.ui.provision; if (!pv) return "";
+  const p = (pv.provisions || [])[0] || {};
+  return `<div class="card"><h3>${esc(pv.title || pv.subject && pv.subject.work || "Texte")}</h3>
+    <div class="meta">état publié valable à partir du ${esc(pv.valid_from)} · ancre <code>${esc(p.anchor || "")}</code></div>
+    <div class="lawtext">${esc(p.text_md || "")}</div>
+    <div class="provline">sha256 ${esc(p.text_sha256 || "")}<br>
+    <a href="${esc(pv.permalink || d.ui.provision.permalink || "#")}">permalien officiel sur le site en direct</a></div></div>`;
+}
+function gapCard(d) {
+  const g = d.ui && d.ui.gap; if (!g) return "";
+  return `<div class="card gap"><h3>Refus typé</h3>
+    <div class="meta">status <code>${esc(g.status || "")}</code></div>
+    <p style="margin:8px 0 0">${esc(g.explanation || "")}</p></div>`;
+}
+function audit(d) {
+  const sr = phase(d, "subject_resolution") || {};
+  const plan = phase(d, "operation_plan") || {};
+  const ops = d.operations || [];
+  const t = d.timing || {};
+  const mi = d.model_identity || {};
+  const mu = d.model_usage || {};
+  const planOps = (plan.operations || []).map(o =>
+    `<li><code>${esc(o.tool)}</code> ${esc(JSON.stringify(o.arguments))}` +
+    (o.result_class ? ` <code>${esc(o.result_class)}</code>` : "") +
+    ((o.repairs || []).length ? `<ul>${o.repairs.map(r => `<li>repaired: ${esc(r)}</li>`).join("")}</ul>` : "") +
+    `</li>`).join("");
+  const outs = ops.map(o =>
+    `<li><code>${esc(o.tool || "operation")}</code> #${(o.order ?? 0) + 1}: ${esc(o.legal_outcome)}, ${esc(o.transport_outcome)}` +
+    ((o.effects || []).length ? ` (${o.effects.map(esc).join(", ")})` : "") +
+    (o.result_class ? ` <code>${esc(o.result_class)}</code>` : "") + `</li>`).join("");
+  const synth = t.synthesis_ms == null ? "" :
+    `<details class="acard" open><summary>Prose contract <span class="tname">AgentAnswerDraft + AgentGroundingJudgment</span></summary>
+     <dl><dt>synthèse</dt><dd>tentée, ${Math.round(t.synthesis_ms)} ms: budget de 45 000 ms atteint, la réponse typée est conservée telle quelle. La prose ne peut que perdre face au résultat déterministe, jamais le remplacer.</dd></dl></details>`;
+  return `<details class="exec" open><summary>How this answer was produced</summary>
+    <details class="acard" open><summary>Subject <span class="tname">SubjectAuthority</span></summary>
+      <dl><dt>status</dt><dd>${esc(sr.status)}</dd>
+      ${(sr.works || []).length ? `<dt>works</dt><dd>${sr.works.map(esc).join(", ")}</dd>` : ""}
+      ${sr.article_number ? `<dt>article</dt><dd>${esc(sr.article_number)}</dd>` : ""}
+      ${(sr.authority_sources || []).length ? `<dt>authority</dt><dd>${sr.authority_sources.map(a => esc(a.kind)).join(", ")}</dd>` : ""}
+      </dl></details>
+    <details class="acard" open><summary>Plan <span class="tname">OperationPlan</span></summary>
+      <p style="margin:6px 0 0">${(plan.operations || []).length} operation(s), frozen before the first ran.</p>
+      <ul class="ops">${planOps}</ul></details>
+    <details class="acard" open><summary>Results <span class="tname">OperationResult</span></summary>
+      <ul class="ops">${outs}</ul></details>
+    ${synth}
+    <details class="acard" open><summary>Model and timing <span class="tname">AskOutcome</span></summary>
+      <dl>${mi.deployment ? `<dt>deployment</dt><dd>${esc(mi.deployment)}</dd>` : ""}
+      ${mi.resource_host ? `<dt>host</dt><dd>${esc(mi.resource_host)}</dd>` : ""}
+      ${plan.request_id ? `<dt>request</dt><dd><code>${esc(plan.request_id)}</code></dd>` : ""}
+      ${mu.total_tokens ? `<dt>tokens</dt><dd>${mu.input_tokens} in, ${mu.output_tokens} out, ${mu.total_tokens} total</dd>` : ""}
+      <dt>timing</dt><dd>planner ${Math.round(t.planner_ms || 0)} ms, operations ${Math.round(t.mcp_ms || 0)} ms${t.synthesis_ms != null ? `, synthesis ${Math.round(t.synthesis_ms)} ms` : ""}</dd>
+      </dl></details>
+    <details class="acard"><summary>Raw object <span class="tname">corps de réponse complet</span></summary>
+      <pre class="raw">${esc(JSON.stringify(d, null, 2))}</pre></details>
+  </details>`;
+}
+function show(key) {
+  const d = TURNS[key];
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.k === key));
+  document.getElementById("turn").innerHTML =
+    `<div class="you"><b>VOUS</b>${esc(d._question)}</div>
+     <div class="said"><b>WHAT I FOUND</b>${esc(d.reply || "")}</div>
+     ${audit(d)}${provisionCard(d)}${gapCard(d)}`;
+}
+const chips = document.getElementById("chips");
+Object.keys(LABELS).forEach(k => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.dataset.k = k; b.textContent = LABELS[k];
+  b.onclick = () => show(k); chips.appendChild(b);
+});
+show("t1-asof");
+</script>
 </body>
 </html>
